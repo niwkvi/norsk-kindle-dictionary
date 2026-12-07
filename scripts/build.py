@@ -104,8 +104,8 @@ for code in ("nb", "nn"):
             elif p == "noun" and gl[:3] in ("an ", "An "):
                 gl = gl[3:]
             gl = gl.rstrip(".") if gl.count(".") == 1 else gl
-            if p != "name" and gl[:1].isupper() and gl[1:2].islower():
-                gl = gl[0].lower() + gl[1:]
+            if gl.startswith("To "):   # "To play" but keep "December", "Christmas"
+                gl = "t" + gl[1:]
             usage = [t.replace("-", " ") for t in tags if t in USAGE]
             ex = next(((e["text"], e.get("translation") or e.get("english")) for e in s.get("examples", [])
                        if e.get("text") and (e.get("translation") or e.get("english"))
@@ -525,7 +525,8 @@ def write(name, lang, codes):
     keys = set().union(*(set(defs[c]) | set(lookup[c]) | set(compounds[c]) for c in codes))
     chunks, count, report, f = [], 0, {}, None
     for w in sorted(keys, key=lambda x: (x.casefold(), x)):
-        body = render_entry(w, codes)
+        # Kindle drops a plain space between two tags ("of</i> <b>bok" shows as "ofbok").
+        body = render_entry(w, codes).replace("> <", ">&#160;<")
         if not body:
             continue
         if count % 4500 == 0:

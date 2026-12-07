@@ -46,10 +46,11 @@ class DictionaryBuildTest(unittest.TestCase):
             nynorsk = (out / "nynorsk/words0.xhtml").read_text(encoding="utf-8")
             for form in ("bøkene", "boka", "gjekk", "bokhyllene"):
                 self.assertIn(f'<idx:orth value="{form}">', mixed)
-            self.assertIn("<i>definite plural of</i> <b>bok</b>", mixed)
+            self.assertIn("<i>definite plural of</i>&#160;<b>bok</b>", mixed)
+            self.assertNotIn("> <", mixed.split("<mbp:frameset>")[1])
             self.assertIn("<b>bok</b> book + <b>hylle</b> shelf", mixed)
             self.assertNotIn('value="englandsbok"', mixed)   # mostly capitalised: a name
-            self.assertIn("<i>definite plural genitive of</i> <b>bok</b>", mixed)
+            self.assertIn("<i>definite plural genitive of</i>&#160;<b>bok</b>", mixed)
             self.assertIn("love (= kjærlighet)", mixed)
             self.assertIn('<idx:orth value="gjekk">', nynorsk)
             self.assertNotIn('<idx:orth value="bøkene">', nynorsk)
