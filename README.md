@@ -30,7 +30,7 @@ Each entry opens with numbered English meanings and examples. A short Norwegian 
 | Searchable forms | 1,193,436 | 836,680 |
 | Of which split compounds | 509,732 | 390,241 |
 
-The dictionary finds 99.0% of words in a 1.1-billion-word Bokmål news and web corpus and 99.6% in simple Tatoeba sentences. About 89% of words in running text get an English translation. The rest have a Norwegian definition only or are names. Words that are not found are mostly old spellings (*idag*, *efterat*), typos and English words.
+The dictionary finds 99.0% of words in a 1.1-billion-word Bokmål news and web corpus and 99.6% in simple Tatoeba sentences. About 89% of words in running text get a full English translation, and another 2% are compounds shown with their parts translated. The rest are mostly names or words with a Norwegian definition only. Words that are not found are mostly old spellings (*idag*, *efterat*), typos and English words.
 
 A compound gets entries for all its forms when its forms together occur at least 20 times in the corpus. Kindle can only find words in its index, so a compound that is missing from the corpus is not found.
 
@@ -39,7 +39,7 @@ A compound gets entries for all its forms when its forms together occur at least
 Requires Python 3.10+ and [Kindling](https://github.com/open-greek/kindling) (tested with 0.45.1).
 
 ```sh
-scripts/download.sh          # inputs from SOURCES.md into data/; streams 3.4 GB, keeps about 275 MB
+scripts/download.sh          # inputs from SOURCES.md into data/; streams 3.4 GB, keeps about 270 MB
 python3 scripts/build.py     # about 1.5 minutes
 kindling build build/bokmal-nynorsk/dict.opf -o build/Bokmal-Nynorsk-Kindle.mobi
 kindling build build/nynorsk/dict.opf -o build/Nynorsk-Kindle.mobi
