@@ -11,30 +11,54 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def entry(word, pos, gloss, forms=()):
+    return {"word": word, "pos": pos, "senses": [{"glosses": [gloss]}],
+            "forms": [{"form": f, "tags": tags} for f, tags in forms]}
+
+
 class DictionaryBuildTest(unittest.TestCase):
-    def test_lookup_form_and_edition_order(self):
+    def test_lookup_forms_compounds_and_titles(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            for code, word, form in [("nb", "bok", "bøkene"), ("nn", "gå", "gjekk")]:
-                row = {"word": word, "pos": "noun" if code == "nb" else "verb",
-                       "senses": [{"glosses": ["book" if code == "nb" else "to walk"]}],
-                       "forms": [{"form": form}]}
-                (folder / f"{code}.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+            rows = {
+                "nb": [entry("bok", "noun", "a book", [("bøkene", ["definite", "plural"])]),
+                       entry("hylle", "noun", "a shelf", [("hyllene", ["definite", "plural"])]),
+                       entry("kjærlighet", "noun", "love"),
+                       entry("kjærleik", "noun", "synonym of kjærlighet")],
+                "nn": [entry("gå", "verb", "to walk", [("gjekk", ["past"])])],
+            }
+            for code, items in rows.items():
+                (folder / f"{code}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in items), encoding="utf-8")
                 data = b'{"article_id":1,"lemmas":[],"body":{"definitions":[]}}'
                 with tarfile.open(folder / f'{"bm" if code == "nb" else "nn"}-uib.tar.gz', "w:gz") as archive:
                     member = tarfile.TarInfo("1.json")
                     member.size = len(data)
                     archive.addfile(member, io.BytesIO(data))
             with zipfile.ZipFile(folder / "ordbank.zip", "w") as archive:
-                archive.writestr("forms.tsv", "1\tbok\t\tboka\tNOUN\tSing\tBOB\n")
+                archive.writestr("forms.tsv", "1\tbok\t\tboka\tNOUN\tFem Sing Def\tBOB\n")
+            with zipfile.ZipFile(folder / "1gram_nob.zip", "w") as archive:
+                archive.writestr("1gram.frk", "     40 bokhyllene\n     30 Englandsbok\n      9 englandsbok\n     25 bøkenes\n"
+                                 .encode("latin-1"))
             out = folder / "build"
             subprocess.run([sys.executable, str(ROOT / "scripts/build.py"), "--data-dir", str(folder),
                             "--out-dir", str(out)], check=True, capture_output=True, text=True)
             mixed = (out / "bokmal-nynorsk/words0.xhtml").read_text(encoding="utf-8")
             nynorsk = (out / "nynorsk/words0.xhtml").read_text(encoding="utf-8")
-            for form in ("bøkene", "boka", "gjekk"):
+            for form in ("bøkene", "boka", "gjekk", "bokhyllene"):
                 self.assertIn(f'<idx:orth value="{form}">', mixed)
+            self.assertIn("<i>definite plural of</i> <b>bok</b>", mixed)
+            self.assertIn("<b>bok</b> book + <b>hylle</b> shelf", mixed)
+            self.assertNotIn('value="englandsbok"', mixed)   # mostly capitalised: a name
+            self.assertIn("<i>definite plural genitive of</i> <b>bok</b>", mixed)
+            self.assertIn("love (= kjærlighet)", mixed)
             self.assertIn('<idx:orth value="gjekk">', nynorsk)
             self.assertNotIn('<idx:orth value="bøkene">', nynorsk)
-            self.assertIn("<DictionaryInLanguage>nn</DictionaryInLanguage>",
-                          (out / "nynorsk/dict.opf").read_text(encoding="utf-8"))
+            opf = (out / "nynorsk/dict.opf").read_text(encoding="utf-8")
+            self.assertIn("<DictionaryInLanguage>nn</DictionaryInLanguage>", opf)
+            self.assertIn("<dc:title>Nynorsk–English by niwkvi</dc:title>", opf)
+            self.assertIn("<dc:title>Norwegian–English by niwkvi</dc:title>",
+                          (out / "bokmal-nynorsk/dict.opf").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

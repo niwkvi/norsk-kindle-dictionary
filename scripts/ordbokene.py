@@ -38,7 +38,7 @@ def subs(node):
     elif isinstance(node,list):
         for v in node: yield from subs(v)
 
-def official_load(data_dir,defs,lookup,norm,ok):
+def official_load(data_dir,defs,lookup,norm,ok,flabel=None,form_label=None):
     OFF={}; phrases={}; reports={}
     pos={'NOUN':'noun','ADJ':'adj','VERB':'verb','ADV':'adv','PRON':'pron','DET':'det','PROPN':'name','ADP':'prep','PREP':'prep','NUM':'num','CCONJ':'conj','SCONJ':'conj','INTJ':'intj','ABBR':'abbrev'}
     for c, a in [('nb','bm'),('nn','nn')]:
@@ -64,6 +64,7 @@ def official_load(data_dir,defs,lookup,norm,ok):
                                 fw=norm(ff.get('word_form') or '')
                                 if ok(fw) and fw!=w:
                                     L[fw].add((w,p)); formset.add(fw)
+                                    if flabel is not None: flabel[c].setdefault((fw,w,p),form_label(ff.get('tags') or [],p))
                     for sub in subs(ns):
                         ss=list(dict.fromkeys(senses((sub.get('body') or {}).get('definitions') or [])))
                         if not ss: continue
