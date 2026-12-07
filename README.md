@@ -6,12 +6,10 @@ Look up the form you see in a book, not just the dictionary form: **bøkene → 
 
 ## Editions
 
-| Edition | Lookup keys | Use |
+| Edition | Searchable forms | Use |
 | --- | ---: | --- |
 | Bokmål + Nynorsk | 662,045 | Bokmål books, with a separate Nynorsk section in matching entries |
 | Nynorsk | 428,587 | Books tagged as Nynorsk |
-
-Counts come from the December 2026 build and include inflected forms, not just headwords. Not every entry has an English gloss. Lookup indexes were checked in software; on-device behavior has not been verified.
 
 ## Build locally
 
@@ -27,6 +25,6 @@ Run the small offline test with `python3 -m unittest discover -s tests`. It uses
 
 ## Install
 
-Copy the appropriate `.mobi` into `documents/dictionaries` on the Kindle over USB. Open a Norwegian book, press and hold a word, then select the dictionary in the lookup panel. Selection depends on the book's language metadata and Kindle firmware.
+Copy the appropriate `.mobi` into `documents/dictionaries` on the Kindle over USB. Open a Norwegian book, press and hold a word, then select the dictionary in the lookup panel. Not yet tested on a physical Kindle.
 
 [Data sources and attribution](SOURCES.md)
