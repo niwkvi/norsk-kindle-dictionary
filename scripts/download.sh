@@ -14,4 +14,9 @@ fetch 1gram_nob.zip "https://www.nb.no/sbfil/tekst/1gram_nob_f1_freq.zip"
 for f in nob/nob_sentences nob/nob-eng_links nno/nno_sentences nno/nno-eng_links eng/eng_sentences; do
     fetch "$(basename "$f").tsv.bz2" "https://downloads.tatoeba.org/exports/per_language/$f.tsv.bz2"
 done
+# English Wiktionary is 3.4 GB: stream it and keep only the Norwegian translation rows.
+[ -s data/en-no-translations.tsv ] || { echo "extracting translations from English Wiktionary"
+    curl -fsSL "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl" \
+        | python3 -I scripts/extract_translations.py > data/en-no-translations.tsv.part \
+        && mv data/en-no-translations.tsv.part data/en-no-translations.tsv; }
 echo "all inputs in data/"

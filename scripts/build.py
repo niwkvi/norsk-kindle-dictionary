@@ -153,6 +153,34 @@ priority = {"var": ["være", "vere", "vera"], "gjekk": ["gå"], "kjem": ["kome",
 
 OFF, PHRASES, OFFSTATS = official_load(args.data_dir, defs, lookup, norm, ok, flabel, form_label)
 
+# English Wiktionary translation tables, reversed: "scary" lists skummel, so skummel gets "scary".
+reverse = {"nb": defaultdict(dict), "nn": defaultdict(dict)}   # code -> (word, pos) -> {english: [count, sense]}
+reverse_file = args.data_dir / "en-no-translations.tsv"
+if reverse_file.is_file():
+    for line in reverse_file.open(encoding="utf-8"):
+        row = line.rstrip("\n").split("\t")
+        if len(row) < 4:
+            continue
+        c, word, en, p = row[0], norm(row[1]), row[2].strip(), row[3]
+        sense = row[4].strip() if len(row) > 4 else ""
+        if c in reverse and ok(word) and en:
+            entry = reverse[c][(word, p)].setdefault(en, [0, ""])
+            entry[0] += 1
+            entry[1] = entry[1] or sense
+    print("reverse translations", {c: len(v) for c, v in reverse.items()}, flush=True)
+
+
+english_freq = {}   # English word -> count in Tatoeba sentences, filled below
+
+
+def reverse_glosses(c, lemma, p):
+    """Most-cited English words first, then the commoner word: scary before dire."""
+    counts = reverse[c].get((lemma, p)) or (reverse["nb"].get((lemma, p)) if c == "nn" else None) or {}
+    ranked = sorted(counts, key=lambda en: (-counts[en][0], -english_freq.get(en.casefold(), 0), en.casefold()))
+    # Each English word is its own sense, with the meaning the table gives: "brake (to bruise and crush)".
+    return [(f"{en} ({counts[en][1]})" if counts[en][1] and len(counts[en][1]) <= 50 and counts[en][1].casefold() != en.casefold()
+             else en, ([], None)) for en in ranked[:4]]
+
 
 REDIRECT = re.compile(
     r"^(?:alternative form|alternative spelling|synonym|form removed with the spelling reform|e-infinitive form"
@@ -187,11 +215,11 @@ def english(c, lemma, p, depth=0):
             if g not in seen:
                 seen.add(g)
                 out.append((g, rest))
-    return out
+    return out or reverse_glosses(c, lemma, p)
 
 
 def has_english(c, lemma):
-    return any(defs[c][lemma].values()) if lemma in defs[c] else False
+    return any(english(c, lemma, p) for p in defs[c][lemma]) if lemma in defs[c] else False
 
 
 def short_gloss(c, lemma):
@@ -225,6 +253,8 @@ if eng_file.is_file():
     english_text = {}
     for line in bz2.open(eng_file, "rt", encoding="utf-8"):
         sid, _, text = line.rstrip("\n").split("\t", 2)
+        for tok in re.findall(r"[a-z]+", text.casefold()):
+            english_freq[tok] = english_freq.get(tok, 0) + 1
         if sid in wanted:
             english_text[sid] = text.strip()
     seen = set()
@@ -398,11 +428,6 @@ for c in ("nb", "nn"):
         parts = [mods[p] for p in pieces[:-1]] + [(head_lemma, "")]
         compounds[c][word] = (parts, head_form, head_lemma, head_pos, compound_lemma)
     print(c, "compounds", len(compounds[c]), flush=True)
-    for lemma in list(defs[c]):   # breakdown for listed compounds that only have Norwegian text
-        if lemma not in segmentation and not has_english(c, lemma) and lemma.isalpha() and len(lemma) >= 7:
-            pieces = split_compound(lemma, mods, heads)
-            if pieces:
-                segmentation.setdefault(lemma, [x for p in pieces[:-1] for x in mods[p] if x] + [heads[pieces[-1]][0]])
 
 
 # ---------- rendering ----------

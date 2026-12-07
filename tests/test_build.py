@@ -30,6 +30,11 @@ class DictionaryBuildTest(unittest.TestCase):
             for code, items in rows.items():
                 (folder / f"{code}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in items), encoding="utf-8")
                 data = b'{"article_id":1,"lemmas":[],"body":{"definitions":[]}}'
+                if code == "nb":   # an official article with no Wiktionary entry
+                    data = json.dumps({"article_id": 2, "lemmas": [{"lemma": "skummel", "paradigm_info": [
+                        {"tags": ["ADJ"], "to": None, "inflection": [{"word_form": "skummelt", "tags": ["Neuter"]}]}]}],
+                        "body": {"definitions": [{"type_": "definition", "elements": [
+                            {"type_": "explanation", "content": "dyster, uhyggelig", "items": []}]}]}}).encode()
                 with tarfile.open(folder / f'{"bm" if code == "nb" else "nn"}-uib.tar.gz', "w:gz") as archive:
                     member = tarfile.TarInfo("1.json")
                     member.size = len(data)
@@ -39,6 +44,8 @@ class DictionaryBuildTest(unittest.TestCase):
             with zipfile.ZipFile(folder / "1gram_nob.zip", "w") as archive:
                 archive.writestr("1gram.frk", "     40 bokhyllene\n     30 Englandsbok\n      9 englandsbok\n     25 bøkenes\n"
                                  .encode("latin-1"))
+            (folder / "en-no-translations.tsv").write_text(
+                "nb\tskummel\tscary\tadj\tcausing fear\nnb\tskummel\tsinister\tadj\t\n", encoding="utf-8")
             out = folder / "build"
             subprocess.run([sys.executable, str(ROOT / "scripts/build.py"), "--data-dir", str(folder),
                             "--out-dir", str(out)], check=True, capture_output=True, text=True)
@@ -52,6 +59,8 @@ class DictionaryBuildTest(unittest.TestCase):
             self.assertNotIn('value="englandsbok"', mixed)   # mostly capitalised: a name
             self.assertIn("<i>definite plural genitive of</i>&#160;<b>bok</b>", mixed)
             self.assertIn("love (= kjærlighet)", mixed)
+            self.assertIn("scary (causing fear)", mixed)   # from English translation tables
+            self.assertNotIn("<b>skum</b>", mixed)
             self.assertIn('<idx:orth value="gjekk">', nynorsk)
             self.assertNotIn('<idx:orth value="bøkene">', nynorsk)
             opf = (out / "nynorsk/dict.opf").read_text(encoding="utf-8")
