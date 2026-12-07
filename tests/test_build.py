@@ -30,11 +30,11 @@ class DictionaryBuildTest(unittest.TestCase):
             out = folder / "build"
             subprocess.run([sys.executable, str(ROOT / "scripts/build.py"), "--data-dir", str(folder),
                             "--out-dir", str(out)], check=True, capture_output=True, text=True)
-            mixed = (out / "mixed-v2/words0.xhtml").read_text(encoding="utf-8")
-            nynorsk = (out / "nynorsk-v2/words0.xhtml").read_text(encoding="utf-8")
+            mixed = (out / "bokmal-nynorsk/words0.xhtml").read_text(encoding="utf-8")
+            nynorsk = (out / "nynorsk/words0.xhtml").read_text(encoding="utf-8")
             for form in ("bøkene", "boka", "gjekk"):
                 self.assertIn(f'<idx:orth value="{form}">', mixed)
             self.assertIn('<idx:orth value="gjekk">', nynorsk)
             self.assertNotIn('<idx:orth value="bøkene">', nynorsk)
             self.assertIn("<DictionaryInLanguage>nn</DictionaryInLanguage>",
-                          (out / "nynorsk-v2/dict.opf").read_text(encoding="utf-8"))
+                          (out / "nynorsk/dict.opf").read_text(encoding="utf-8"))

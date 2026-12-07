@@ -17,8 +17,8 @@ Requires Python 3.10+ and [Kindling](https://github.com/open-greek/kindling) (te
 
 ```sh
 python3 scripts/build.py
-kindling build build/mixed-v2/dict.opf -o build/Bokmal-Nynorsk-Kindle.mobi
-kindling build build/nynorsk-v2/dict.opf -o build/Nynorsk-Kindle.mobi
+kindling build build/bokmal-nynorsk/dict.opf -o build/Bokmal-Nynorsk-Kindle.mobi
+kindling build build/nynorsk/dict.opf -o build/Nynorsk-Kindle.mobi
 ```
 
 Run the small offline test with `python3 -m unittest discover -s tests`. It uses original sample entries and does not require the datasets or compiler.
