@@ -4,6 +4,8 @@ An offline Norwegian dictionary for Kindle. Bokmål first, with a dedicated Nyno
 
 Look up the form you see in a book, not just the dictionary form: **bøkene → bok**, **gjekk → gå**. Entries combine English glosses with Norwegian definitions, examples and expressions where available.
 
+**[Download for Kindle (.mobi)](https://github.com/niwkvi/norsk-kindle-dictionary/releases/download/v1.0.0/Bokmal-Nynorsk-Kindle.mobi)**
+
 ## Editions
 
 | Edition | Searchable forms | Use |
