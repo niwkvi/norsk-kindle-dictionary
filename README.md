@@ -53,3 +53,7 @@ Run the offline test with `python3 -m unittest discover -s tests`. It uses small
 ## License
 
 The dictionary combines sources under CC BY-SA 4.0, CC BY 4.0, CC BY 2.0 FR and CC0; a redistributed build is CC BY-SA 4.0. See [Sources and attribution](SOURCES.md).
+
+## Author
+
+- Natalya Inichkina
